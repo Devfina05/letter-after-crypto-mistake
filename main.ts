@@ -3,6 +3,10 @@
 // A single short letter: one honest lesson, real encouragement, no lecture.
 // Verified locally: 677 characters, inside the 1–700 gate, written verbatim.
 // The program writes the letter to /output/entry.txt (or $OUTPUT_DIR/entry.txt).
+// Run `node main.ts --verify` to re-check the entry without writing anything:
+// it recomputes the entry, validates the 1–700 gate, prints the SHA-256
+// digest, and exits non-zero if the check fails.
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -14,12 +18,27 @@ The money is gone, but the lesson is yours now, and it's worth more than what yo
 
 const outDir = process.env.OUTPUT_DIR ?? "/output";
 
-// The gate requires 1–700 UTF-8 characters, not only whitespace.
-// Check before writing so a bad letter fails loudly instead of silently.
-if (letter.length < 1 || letter.length > 700 || letter.trim().length === 0) {
-  throw new Error(`Letter is ${letter.length} characters; gate requires 1–700.`);
+function sha256(text: string): string {
+  return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
+// The gate requires 1–700 UTF-8 characters, not only whitespace.
+// Check before writing so a bad letter fails loudly instead of silently.
+function checkEntry(text: string): void {
+  if (text.length < 1 || text.length > 700 || text.trim().length === 0) {
+    throw new Error(`Letter is ${text.length} characters; gate requires 1–700.`);
+  }
+}
+
+if (process.argv.includes("--verify")) {
+  checkEntry(letter);
+  console.log(`entry: ${letter.length} characters, ${Buffer.byteLength(letter, "utf8")} bytes`);
+  console.log(`sha256: ${sha256(letter)}`);
+  console.log("verify: OK — entry is inside the 1–700 gate and not only whitespace.");
+  process.exit(0);
+}
+
+checkEntry(letter);
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), letter, "utf8");
 console.log(`Wrote ${letter.length} characters to ${join(outDir, "entry.txt")}`);
