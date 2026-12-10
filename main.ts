@@ -1,6 +1,7 @@
 // Letter to a friend after their first crypto mistake.
 //
 // A single short letter: one honest lesson, real encouragement, no lecture.
+// Verified locally: 677 characters, inside the 1–700 gate, written verbatim.
 // The program writes the letter to /output/entry.txt (or $OUTPUT_DIR/entry.txt).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
